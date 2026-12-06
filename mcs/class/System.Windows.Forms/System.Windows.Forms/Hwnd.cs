@@ -138,6 +138,7 @@ namespace System.Windows.Forms
         // Retained client-area surface. Each WM_PAINT draws only its invalid area into it and then
         // publishes a snapshot as hwndbmp, so unchanged pixels are kept instead of re-recording or
         // replaying earlier paints.
+        public static float PaintScale = 1;
         internal SKSurface paintSurface;
         internal int paintSaveCount;
 
@@ -149,12 +150,13 @@ namespace System.Windows.Forms
             if (surface != null && paintSurfaceWidth == width && paintSurfaceHeight == height)
                 return surface;
 
-            surface = SKSurface.Create(new SKImageInfo(width, height, SKImageInfo.PlatformColorType,
-                SKAlphaType.Premul));
+            surface = SKSurface.Create(new SKImageInfo((int) Math.Ceiling(width * PaintScale),
+                (int) Math.Ceiling(height * PaintScale), SKImageInfo.PlatformColorType, SKAlphaType.Premul));
             // keep what is already on screen; after a resize hwndbmp is cleared and everything repaints
             var current = _hwndbmp;
             if (current != null)
                 surface.Canvas.DrawImage(current, 0, 0);
+            surface.Canvas.Scale(PaintScale);
             paintSurface?.Dispose();
             paintSurface = surface;
             paintSurfaceWidth = width;
